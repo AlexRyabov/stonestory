@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfbf8">
+  <title>Stone Story — Картины из морской гальки</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="collection.js"></script>
+  <script defer src="gallery-data.js"></script>
+  <script defer src="storage.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body id="home">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.5 12.5C-2 6.5 6 0 12 6.5 18 0 26 6.5 20.5 12.5Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#home"><img src="logo.svg" width="42" height="42" alt="">Stone Story</a>
+      <nav aria-label="Основное меню">
+        <a href="#home" aria-current="page">Главная</a>
+        <a href="#gallery">Галерея</a>
+        <a href="#favorites"><svg><use href="#heart"/></svg>Избранное</a>
+      </nav>
+      <button id="account" class="outline"><svg><use href="#user"/></svg><span>Войти</span></button>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-label="Избранные композиции">
+      <img id="cover" src="images/stories/IMG-20210128-WA0003.webp" alt="Встреча на берегу" fetchpriority="high">
+      <div class="wrap heroInner">
+        <div class="eyebrow"><span></span>Галерея из морской гальки</div>
+        <h1>Истории из камней</h1>
+        <p>Камушки, ракушки и веточки с морского берега<br> превращаются в героев маленьких историй.</p>
+        <a href="#gallery" class="cta">Смотреть галерею<svg><use href="#arrow"/></svg></a>
+        <div class="slider">
+          <span id="slideName" aria-live="polite">Встреча на берегу</span>
+          <button class="round prev" aria-label="Предыдущий слайд"><svg><use href="#arrow"/></svg></button>
+          <button class="round next" aria-label="Следующий слайд"><svg><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <section class="wrap collection" id="gallery" aria-labelledby="galleryTitle">
+      <div class="toolbar">
+        <h2 id="galleryTitle">Галерея</h2>
+        <div id="categories" role="group" aria-label="Галереи"></div>
+        <label class="search"><svg><use href="#search"/></svg><input id="query" type="search" aria-label="Поиск работ" placeholder="Поиск работ"></label>
+      </div>
+      <div id="admin" hidden>
+        <button id="add" class="primary"><svg><use href="#plus"/></svg>Добавить работу</button>
+        <span>Режим редактора</span>
+      </div>
+      <p id="notice" role="status" hidden></p>
+      <div id="grid"></div>
+      <div id="empty" hidden><p></p><button class="outline">Показать все работы</button></div>
+    </section>
+  </main>
+  <footer><div class="wrap"><a class="brand" href="#home"><img src="logo.svg" width="30" height="30" alt="">Stone Story</a><a href="#home">Наверх ↑</a></div></footer>
+  <template id="card">
+    <article>
+      <button class="open"><img alt="" loading="lazy"><strong></strong><span></span></button>
+      <button class="round favorite" aria-label="В избранное"><svg><use href="#heart"/></svg></button>
+      <button class="edit outline" hidden>Изменить</button>
+    </article>
+  </template>
+  <dialog id="viewer" aria-labelledby="stoneName">
+    <button class="round close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
+    <div class="picture">
+      <button class="zoom" aria-label="Увеличить фотографию"><img alt=""></button>
+      <button class="round prev" aria-label="Предыдущая работа"><svg><use href="#arrow"/></svg></button>
+      <button class="round next" aria-label="Следующая работа"><svg><use href="#arrow"/></svg></button>
+    </div>
+    <div class="panel">
+      <small></small>
+      <h2 id="stoneName"></h2>
+      <span class="place"><svg><use href="#pin"/></svg><span></span></span>
+      <p id="description"></p>
+      <button class="outline favorite"><svg><use href="#heart"/></svg><span></span></button>
+      <button class="edit primary" hidden>Изменить</button>
+    </div>
+  </dialog>
+  <dialog id="full" aria-label="Фотография во весь экран">
+    <button class="round close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
+    <img alt="">
+  </dialog>
+  <dialog id="login" aria-labelledby="loginTitle">
+    <button class="round close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
+    <div class="panel">
+      <h2 id="loginTitle">Вход для редактора</h2>
+      <form>
+        <label>Логин<input name="login" autocomplete="username" required></label>
+        <label>Пароль<input type="password" name="password" autocomplete="current-password" required></label>
+        <p role="alert"></p>
+        <button class="primary">Войти</button>
+      </form>
+      <p id="setup" hidden>Для входа запустите start.cmd в папке сайта и откройте http://127.0.0.1:4173. Логин и пароль появятся в окне запуска.</p>
+    </div>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <button class="round close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
+    <div class="panel">
+      <h2 id="editTitle"></h2>
+      <form>
+        <img id="preview" alt="Предпросмотр">
+        <label>Фотография<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+        <button type="button" class="outline" id="rotate">Повернуть на 90°</button>
+        <label>Название<input name="title" required maxlength="70" pattern=".*\S.*"></label>
+        <label>Категория<select name="category"></select></label>
+        <label>Место съёмки<input name="place" maxlength="90"></label>
+        <label>Описание<textarea name="description" rows="3" maxlength="1200"></textarea></label>
+        <p role="alert"></p>
+        <button class="primary">Сохранить</button>
+      </form>
+    </div>
+  </dialog>
+</body>
+</html>

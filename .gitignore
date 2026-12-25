@@ -1,0 +1,6 @@
+.local/
+preview.png
+.test/
+node_modules/
+Thumbs.db
+*.zip
