@@ -30,8 +30,8 @@ function showSlide(step) {
   slide = (slide + step + covers.length) % covers.length;
   const item = collection.find(entry => entry.id === covers[slide]);
   $('#cover').src = item.image;
-  $('#cover').alt = item.name;
-  $('#slideName').textContent = item.name;
+  $('#cover').alt = titleOf(item);
+  $('#slideName').textContent = titleOf(item);
 }
 
 $('.slider .next').onclick = () => showSlide(1);
@@ -39,9 +39,9 @@ $('.slider .prev').onclick = () => showSlide(-1);
 
 function markFavorite(button, item) {
   const saved = favorites.has(item.id);
-  const title = saved ? 'Убрать из избранного' : 'В избранное';
+  const title = saved ? t('removeFavorite') : t('addFavorite');
   button.setAttribute('aria-pressed', saved);
-  button.setAttribute('aria-label', title + ' — ' + item.name);
+  button.setAttribute('aria-label', title + ' — ' + titleOf(item));
   button.title = title;
   if (button.querySelector('span')) button.querySelector('span').textContent = title;
   button.onclick = () => {
@@ -50,7 +50,7 @@ function markFavorite(button, item) {
     try {
       localStorage.setItem('stone-story-favorites', JSON.stringify([...favorites]));
     } catch {
-      message('Избранное доступно только до закрытия страницы.');
+      message('temporary');
     }
     if (viewer.open) markFavorite($('#viewer .favorite'), item);
     if (inFavorites() && !viewer.open) render();
@@ -70,9 +70,9 @@ function render() {
   visible = collection.filter(item =>
     (!category || item.category === category) &&
     (!inFavorites() || favorites.has(item.id)) &&
-    normalize(item.name).includes(word)
+    normalize(titleOf(item)).includes(word)
   );
-  $('#galleryTitle').textContent = inFavorites() ? 'Избранное' : 'Галерея';
+  $('#galleryTitle').textContent = inFavorites() ? t('favorites') : t('gallery');
   for (const link of document.querySelectorAll('nav a')) {
     if (link.hash === (location.hash || '#home')) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -83,16 +83,17 @@ function render() {
 
   $('#empty').hidden = visible.length > 0;
   $('#empty p').textContent = inFavorites() && !favorites.size
-    ? 'Нажмите на сердечко у фотографии, чтобы сохранить её здесь.'
-    : 'В этой галерее ничего не найдено.';
+    ? t('noFavorites')
+    : t('noResults');
   const cards = document.createDocumentFragment();
   for (const item of visible) {
     const card = $('#card').content.firstElementChild.cloneNode(true);
+    card.querySelector('.edit').textContent = t('edit');
     card.id = 'photo-' + item.id;
     const image = card.querySelector('img');
     image.src = item.image.startsWith('images/') ? item.image.replace('.webp','-small.webp') : item.image;
-    card.querySelector('strong').textContent = item.name;
-    card.querySelector('span').textContent = item.category;
+    card.querySelector('strong').textContent = titleOf(item);
+    card.querySelector('span').textContent = categoryName(item.category);
     card.querySelector('.open').onclick = () => showPhoto(item);
     markFavorite(card.querySelector('.favorite'), item);
     const edit = card.querySelector('.edit');
@@ -106,12 +107,13 @@ function render() {
 function showPhoto(item) {
   current = item;
   $('.picture img').src = item.image;
-  $('.picture img').alt = item.name;
-  $('#viewer small').textContent = item.category;
-  $('#stoneName').textContent = item.name;
-  $('.place').hidden = !item.place;
-  $('.place span').textContent = item.place || '';
-  $('#description').textContent = item.description;
+  $('.picture img').alt = titleOf(item);
+  $('#viewer small').textContent = categoryName(item.category);
+  $('#stoneName').textContent = titleOf(item);
+  const details = item.translations?.[language] || item;
+  $('.place').hidden = !details.place;
+  $('.place span').textContent = details.place || '';
+  $('#description').textContent = details.description;
   $('#viewer .edit').hidden = !editing;
   markFavorite($('#viewer .favorite'), item);
   for (const button of document.querySelectorAll('.picture .round')) button.hidden = visible.length < 2;
@@ -126,7 +128,7 @@ function move(step) {
 
 $('.zoom').onclick = () => {
   $('#full img').src = current.image;
-  $('#full img').alt = current.name;
+  $('#full img').alt = titleOf(current);
   $('#full').showModal();
 };
 
@@ -163,15 +165,38 @@ for (const dialog of document.querySelectorAll('dialog')) {
 
 for (const label of ['', ...categories]) {
   const button = document.createElement('button');
-  button.textContent = label || 'Все работы';
   button.value = label;
   button.onclick = () => {
     category = label;
     render();
   };
   $('#categories').append(button);
-  if (label) editForm.elements.category.add(new Option(label));
+  if (label) editForm.elements.category.add(new Option(label, label));
 }
+
+function categoryName(label) {
+  return t(folders[categories.indexOf(label)] || 'all');
+}
+
+function changeLanguage() {
+  translatePage();
+  for (const button of $('#categories').children) button.textContent = categoryName(button.value);
+  for (const option of editForm.elements.category.options) option.textContent = categoryName(option.value);
+  $('#account span').textContent = editing ? t('signOut') : t('signIn');
+  if ($('#notice').dataset.key) message($('#notice').dataset.key);
+  showSlide(0);
+  render();
+}
+
+$('#language').onchange = event => {
+  language = event.target.value;
+  try {
+    localStorage.setItem('stone-story-language', language);
+  } catch {
+    // Выбор остаётся доступен на открытой странице.
+  }
+  changeLanguage();
+};
 
 function resetFilters() {
   category = '';
@@ -193,14 +218,16 @@ for (const link of document.querySelectorAll('a[href="#gallery"], a[href="#home"
   link.onclick = () => { if (link.hash === location.hash) resetFilters(); };
 }
 
-function message(text) {
+function message(key) {
+  $('#notice').dataset.key = key;
+  const text = t(key);
   $('#notice').textContent = text;
   $('#notice').hidden = !text;
 }
 
 function setEditing(value) {
   editing = value;
-  $('#account span').textContent = value ? 'Выйти' : 'Войти';
+  $('#account span').textContent = value ? t('signOut') : t('signIn');
   $('#admin').hidden = !value;
   render();
 }
@@ -208,7 +235,7 @@ function setEditing(value) {
 $('#account').onclick = async () => {
   if (editing) {
     setEditing(false);
-    try { await store.logout(); } catch { message('Сессия на сервере завершится по истечении срока действия.'); }
+    try { await store.logout(); } catch { message('logoutError'); }
     return;
   }
   loginForm.hidden = !store.enabled;
@@ -230,7 +257,7 @@ async function submit(form, action) {
     await action();
     dialog.close();
   } catch (reason) {
-    error.textContent = reason.message;
+    error.textContent = t(Object.hasOwn(translations, reason.message) ? reason.message : 'retry');
   } finally {
     dialog.oncancel = null;
     dialog.querySelector('.close').disabled = button.disabled = false;
@@ -253,11 +280,12 @@ function editPhoto(item) {
   resetRotation(!item);
   editForm.reset();
   $('#editor [role=alert]').textContent = '';
-  $('#editTitle').textContent = item ? 'Изменить работу' : 'Новая работа';
+  $('#editTitle').textContent = item ? t('editWork') : t('newWork');
   const fields = editForm.elements;
-  fields.title.value = item?.name || '';
-  fields.description.value = item?.description || '';
-  fields.place.value = item?.place || '';
+  const details = item?.translations?.[language] || item;
+  fields.title.value = item ? titleOf(item) : '';
+  fields.description.value = details?.description || '';
+  fields.place.value = details?.place || '';
   fields.category.value = item?.category || category || categories[0];
   fields.photo.required = !item;
   $('#preview').hidden = !item;
@@ -291,9 +319,9 @@ editForm.elements.photo.onchange = event => {
 };
 
 async function resizePhoto(file) {
-  if (file.size > 20000000) throw new Error('Выберите фото размером до 20 МБ.');
+  if (file.size > 20000000) throw new Error('tooLarge');
   const bitmap = await createImageBitmap(file).catch(() => {
-    throw new Error('Выберите изображение в формате JPG, PNG или WebP.');
+    throw new Error('wrongFormat');
   });
   const canvas = document.createElement('canvas');
   const ratio = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
@@ -308,7 +336,7 @@ async function resizePhoto(file) {
   bitmap.close();
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', .88));
   if (!blob || blob.size > 5000000 || blob.type !== 'image/webp') {
-    throw new Error('Не удалось подготовить фото. Попробуйте уменьшить его размер или обновить браузер.');
+    throw new Error('imageError');
   }
   return blob;
 }
@@ -317,14 +345,21 @@ editForm.onsubmit = event => {
   event.preventDefault();
   submit(editForm, async () => {
     const fields = editForm.elements;
-    const item = {
-      id: editingItem?.id || crypto.randomUUID(),
-      image: editingItem?.image,
+    const details = {
       name: fields.title.value.trim(),
-      category: fields.category.value,
       place: fields.place.value.trim(),
       description: fields.description.value.trim()
     };
+    const item = {
+      ...editingItem,
+      id: editingItem?.id || crypto.randomUUID(),
+      image: editingItem?.image,
+      category: fields.category.value
+    };
+    if (!editingItem || language === 'ru') Object.assign(item, details);
+    if (language !== 'ru') {
+      item.translations = { ...item.translations, [language]: details };
+    }
     const next = editingItem ? collection.map(row => row === editingItem ? item : row) : [item, ...collection];
     let file = fields.photo.files[0];
     if (rotation && !file) file = await (await fetch(item.image)).blob();
@@ -339,11 +374,12 @@ editForm.onsubmit = event => {
 };
 
 async function init() {
+  changeLanguage();
   try {
     collection = await store.read();
     showSlide(0);
   } catch {
-    message('Не удалось загрузить правки. Показана исходная коллекция. Обновите страницу для повторной попытки.');
+    message('loadError');
   }
   navigate();
 }

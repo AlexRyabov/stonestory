@@ -13,7 +13,7 @@ const galleryFile = join(root, 'gallery-data.js');
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
   '.html': 'text/html', '.webp': 'image/webp' };
 const assets = /^(images\/(animals|nature|stories)|uploads)\/[a-zA-Z0-9_-]+\.webp$/;
-const files = ['index.html','style.css','logo.svg','collection.js','storage.js','app.js','gallery-data.js'];
+const files = ['index.html','style.css','logo.svg','collection.js','language.js','storage.js','app.js','gallery-data.js'];
 
 function readGallery() {
   const script = fs.readFileSync(galleryFile, 'utf8');

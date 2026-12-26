@@ -18,10 +18,10 @@ const store = (() => {
     }
     const result = await fetch(projectUrl + path, { method, headers, body, cache: 'no-store' });
     if (result.status === 401 || result.status === 403) {
-      throw new Error('Проверьте логин, пароль и права редактора. Если сессия истекла, войдите снова.');
+      throw new Error('accessError');
     }
-    if (result.status === 409) throw new Error('Галерея изменилась. Обновите страницу и повторите правку.');
-    if (!result.ok) throw new Error('Ошибка сервера. Проверьте подключение и настройки проекта.');
+    if (result.status === 409) throw new Error('conflict');
+    if (!result.ok) throw new Error('serverError');
     if (result.status !== 204) return result.json();
   }
 
@@ -33,7 +33,7 @@ const store = (() => {
       if (result.status === 404 || !result.headers.get('content-type')?.includes('application/json')) {
         return savedGallery.stones ?? initialCollection;
       }
-      if (!result.ok) throw new Error('Ошибка чтения локальной галереи');
+      if (!result.ok) throw new Error('localError');
       data = await result.json();
     } else {
       [data] = await request('/rest/v1/gallery?id=eq.1&select=stones,version');
@@ -51,12 +51,12 @@ const store = (() => {
     const session = await request('/auth/v1/token?grant_type=password', 'POST', { email: login, password })
       .catch(error => {
         if (error instanceof TypeError) throw error;
-        throw new Error('Проверьте адрес электронной почты и пароль.');
+        throw new Error('emailError');
       });
     token = session.access_token;
     try {
       const editors = await request('/rest/v1/editors?select=id');
-      if (!editors.length) throw new Error('У этой учётной записи нет прав редактора.');
+      if (!editors.length) throw new Error('noRights');
     } catch (error) {
       token = '';
       throw error;
@@ -88,7 +88,7 @@ const store = (() => {
     } else {
       const rows = await request('/rest/v1/gallery?id=eq.1&version=eq.' + version, 'PATCH', updated,
         { Prefer: 'return=representation' });
-      if (!rows.length) throw new Error('Галерея изменилась. Обновите страницу и повторите правку.');
+      if (!rows.length) throw new Error('conflict');
     }
     version = updated.version;
   }

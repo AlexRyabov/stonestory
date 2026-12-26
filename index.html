@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fcfbf8">
-  <title>Stone Story — Картины из морской гальки</title>
+  <title data-text="siteTitle">Stone Story — Картины из морской гальки</title>
   <link rel="icon" href="logo.svg">
   <link rel="stylesheet" href="style.css">
   <script defer src="collection.js"></script>
   <script defer src="gallery-data.js"></script>
+  <script defer src="language.js"></script>
   <script defer src="storage.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -25,58 +26,65 @@
   <header>
     <div class="wrap bar">
       <a class="brand" href="#home"><img src="logo.svg" width="42" height="42" alt="">Stone Story</a>
-      <nav aria-label="Основное меню">
-        <a href="#home" aria-current="page">Главная</a>
-        <a href="#gallery">Галерея</a>
-        <a href="#favorites"><svg><use href="#heart"/></svg>Избранное</a>
+      <nav data-label="menu" aria-label="Основное меню">
+        <a href="#home" aria-current="page" data-text="home">Главная</a>
+        <a href="#gallery" data-text="gallery">Галерея</a>
+        <a href="#favorites"><svg><use href="#heart"/></svg><span data-text="favorites">Избранное</span></a>
       </nav>
-      <button id="account" class="outline"><svg><use href="#user"/></svg><span>Войти</span></button>
+      <div class="actions">
+        <select id="language" data-label="language" aria-label="Язык">
+          <option value="ru" lang="ru" aria-label="Русский">RU</option>
+          <option value="de" lang="de" aria-label="Deutsch">DE</option>
+          <option value="en" lang="en" aria-label="English">EN</option>
+        </select>
+        <button id="account" class="outline"><svg><use href="#user"/></svg><span data-text="signIn">Войти</span></button>
+      </div>
     </div>
   </header>
   <main>
-    <section class="hero" aria-label="Избранные композиции">
+    <section class="hero" data-label="featured" aria-label="Избранные композиции">
       <img id="cover" src="images/stories/IMG-20210128-WA0003.webp" alt="Встреча на берегу" fetchpriority="high">
       <div class="wrap heroInner">
-        <div class="eyebrow"><span></span>Галерея из морской гальки</div>
-        <h1>Истории из камней</h1>
-        <p>Камушки, ракушки и веточки с морского берега<br> превращаются в героев маленьких историй.</p>
-        <a href="#gallery" class="cta">Смотреть галерею<svg><use href="#arrow"/></svg></a>
+        <div class="eyebrow"><span></span><span class="caption" data-text="eyebrow">Галерея из морской гальки</span></div>
+        <h1 data-text="headline">Истории из камней</h1>
+        <p data-text="intro">Камушки, ракушки и веточки с морского берега превращаются в героев маленьких историй.</p>
+        <a href="#gallery" class="cta"><span data-text="viewGallery">Смотреть галерею</span><svg><use href="#arrow"/></svg></a>
         <div class="slider">
           <span id="slideName" aria-live="polite">Встреча на берегу</span>
-          <button class="round prev" aria-label="Предыдущий слайд"><svg><use href="#arrow"/></svg></button>
-          <button class="round next" aria-label="Следующий слайд"><svg><use href="#arrow"/></svg></button>
+          <button class="round prev" data-label="previousSlide" aria-label="Предыдущий слайд"><svg><use href="#arrow"/></svg></button>
+          <button class="round next" data-label="nextSlide" aria-label="Следующий слайд"><svg><use href="#arrow"/></svg></button>
         </div>
       </div>
     </section>
     <section class="wrap collection" id="gallery" aria-labelledby="galleryTitle">
       <div class="toolbar">
-        <h2 id="galleryTitle">Галерея</h2>
-        <div id="categories" role="group" aria-label="Галереи"></div>
-        <label class="search"><svg><use href="#search"/></svg><input id="query" type="search" aria-label="Поиск работ" placeholder="Поиск работ"></label>
+        <h2 id="galleryTitle" data-text="gallery">Галерея</h2>
+        <div id="categories" role="group" data-label="galleries" aria-label="Галереи"></div>
+        <label class="search"><svg><use href="#search"/></svg><input id="query" type="search" data-label="search" aria-label="Поиск работ" placeholder="Поиск работ"></label>
       </div>
       <div id="admin" hidden>
-        <button id="add" class="primary"><svg><use href="#plus"/></svg>Добавить работу</button>
-        <span>Режим редактора</span>
+        <button id="add" class="primary"><svg><use href="#plus"/></svg><span data-text="addWork">Добавить работу</span></button>
+        <span data-text="editorMode">Режим редактора</span>
       </div>
       <p id="notice" role="status" hidden></p>
       <div id="grid"></div>
-      <div id="empty" hidden><p></p><button class="outline">Показать все работы</button></div>
+      <div id="empty" hidden><p></p><button class="outline" data-text="showAll">Показать все работы</button></div>
     </section>
   </main>
-  <footer><div class="wrap"><a class="brand" href="#home"><img src="logo.svg" width="30" height="30" alt="">Stone Story</a><a href="#home">Наверх ↑</a></div></footer>
+  <footer><div class="wrap"><a class="brand" href="#home"><img src="logo.svg" width="30" height="30" alt="">Stone Story</a><a href="#home" data-text="top">Наверх ↑</a></div></footer>
   <template id="card">
     <article>
       <button class="open"><img alt="" loading="lazy"><strong></strong><span></span></button>
-      <button class="round favorite" aria-label="В избранное"><svg><use href="#heart"/></svg></button>
-      <button class="edit outline" hidden>Изменить</button>
+      <button class="round favorite" data-label="addFavorite" aria-label="В избранное"><svg><use href="#heart"/></svg></button>
+      <button class="edit outline" hidden data-text="edit">Изменить</button>
     </article>
   </template>
   <dialog id="viewer" aria-labelledby="stoneName">
-    <button class="round close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
+    <button class="round close" data-label="close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
     <div class="picture">
-      <button class="zoom" aria-label="Увеличить фотографию"><img alt=""></button>
-      <button class="round prev" aria-label="Предыдущая работа"><svg><use href="#arrow"/></svg></button>
-      <button class="round next" aria-label="Следующая работа"><svg><use href="#arrow"/></svg></button>
+      <button class="zoom" data-label="zoom" aria-label="Увеличить фотографию"><img alt=""></button>
+      <button class="round prev" data-label="previous" aria-label="Предыдущая работа"><svg><use href="#arrow"/></svg></button>
+      <button class="round next" data-label="next" aria-label="Следующая работа"><svg><use href="#arrow"/></svg></button>
     </div>
     <div class="panel">
       <small></small>
@@ -84,40 +92,40 @@
       <span class="place"><svg><use href="#pin"/></svg><span></span></span>
       <p id="description"></p>
       <button class="outline favorite"><svg><use href="#heart"/></svg><span></span></button>
-      <button class="edit primary" hidden>Изменить</button>
+      <button class="edit primary" hidden data-text="edit">Изменить</button>
     </div>
   </dialog>
-  <dialog id="full" aria-label="Фотография во весь экран">
-    <button class="round close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
+  <dialog id="full" data-label="full" aria-label="Фотография во весь экран">
+    <button class="round close" data-label="close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
     <img alt="">
   </dialog>
   <dialog id="login" aria-labelledby="loginTitle">
-    <button class="round close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
+    <button class="round close" data-label="close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
     <div class="panel">
-      <h2 id="loginTitle">Вход для редактора</h2>
+      <h2 id="loginTitle" data-text="loginTitle">Вход для редактора</h2>
       <form>
-        <label>Логин<input name="login" autocomplete="username" required></label>
-        <label>Пароль<input type="password" name="password" autocomplete="current-password" required></label>
+        <label><span data-text="username">Логин</span><input name="login" autocomplete="username" required></label>
+        <label><span data-text="password">Пароль</span><input type="password" name="password" autocomplete="current-password" required></label>
         <p role="alert"></p>
-        <button class="primary">Войти</button>
+        <button class="primary" data-text="signIn">Войти</button>
       </form>
-      <p id="setup" hidden>Для входа запустите start.cmd в папке сайта и откройте http://127.0.0.1:4173. Логин и пароль появятся в окне запуска.</p>
+      <p id="setup" hidden data-text="setup">Для входа запустите start.cmd в папке сайта и откройте http://127.0.0.1:4173. Логин и пароль появятся в окне запуска.</p>
     </div>
   </dialog>
   <dialog id="editor" aria-labelledby="editTitle">
-    <button class="round close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
+    <button class="round close" data-label="close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
     <div class="panel">
       <h2 id="editTitle"></h2>
       <form>
-        <img id="preview" alt="Предпросмотр">
-        <label>Фотография<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
-        <button type="button" class="outline" id="rotate">Повернуть на 90°</button>
-        <label>Название<input name="title" required maxlength="70" pattern=".*\S.*"></label>
-        <label>Категория<select name="category"></select></label>
-        <label>Место съёмки<input name="place" maxlength="90"></label>
-        <label>Описание<textarea name="description" rows="3" maxlength="1200"></textarea></label>
+        <img id="preview" data-alt="preview" alt="Предпросмотр">
+        <label><span data-text="photo">Фотография</span><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+        <button type="button" class="outline" id="rotate" data-text="rotate">Повернуть на 90°</button>
+        <label><span data-text="title">Название</span><input name="title" required maxlength="70" pattern=".*\S.*"></label>
+        <label><span data-text="category">Категория</span><select name="category"></select></label>
+        <label><span data-text="place">Место съёмки</span><input name="place" maxlength="90"></label>
+        <label><span data-text="description">Описание</span><textarea name="description" rows="3" maxlength="1200"></textarea></label>
         <p role="alert"></p>
-        <button class="primary">Сохранить</button>
+        <button class="primary" data-text="save">Сохранить</button>
       </form>
     </div>
   </dialog>
