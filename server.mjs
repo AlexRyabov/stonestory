@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { join, extname } from 'node:path';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const port = Number(process.env.STONE_PORT || 4173);
+const port = 4173;
 const login = 'editor';
 const password = process.env.STONE_PASSWORD || randomBytes(12).toString('base64url');
 const sessions = new Map();
@@ -88,6 +88,16 @@ const server = http.createServer(async (req, res) => {
   } catch (error) {
     reply(error.code === 'ENOENT' ? 404 : 400);
   }
+});
+
+server.on('error', error => {
+  if (error.code === 'EADDRINUSE') {
+    console.error('Порт 4173 занят. Повторный запуск остановлен.');
+    console.error('Если Stone Story уже запущен, откройте http://127.0.0.1:4173 и используйте пароль из первого окна.');
+  } else {
+    console.error('Не удалось запустить Stone Story на порту ' + port + ' (' + error.code + ').');
+  }
+  process.exitCode = 1;
 });
 
 server.listen(port, '127.0.0.1', () => {
