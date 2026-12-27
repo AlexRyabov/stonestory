@@ -1,6 +1,33 @@
-.local/
-preview.png
-.test/
-node_modules/
-Thumbs.db
+# В репозиторий входят только файлы сайта и эти правила.
+/*
+!/.gitignore
+!/index.html
+!/style.css
+!/logo.svg
+!/app.js
+!/collection.js
+!/gallery-data.js
+!/language.js
+!/storage.js
+
+# Фотографии и миниатюры галереи.
+!/images/
+!/uploads/
+/images/**
+!/images/animals/
+!/images/stories/
+!/images/nature/
+!/images/animals/*.webp
+!/images/stories/*.webp
+!/images/nature/*.webp
+/uploads/*
+!/uploads/*.webp
+
+# Локальные инструменты и документация.
+/agents.md
+/plan.md
+/README.md
+/server.mjs
+/start.cmd
+/setup.sql
 *.zip
