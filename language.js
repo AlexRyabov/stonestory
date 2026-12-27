@@ -1,5 +1,5 @@
 const languages = ['ru', 'de', 'en'];
-let language = 'ru';
+let language = 'en';
 try {
   const saved = localStorage.getItem('stone-story-language');
   if (languages.includes(saved)) language = saved;
